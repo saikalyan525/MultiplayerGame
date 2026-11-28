@@ -18,7 +18,7 @@ class MULTIPLAYERSESSIONS_API UMenu : public UUserWidget
 
 public:
 	UFUNCTION(BlueprintCallable)
-	void MenuSetup(int32 InNumPublicConnections = 4, FString InMatchType = FString(TEXT("MultiplayerShooterTester")));
+	void MenuSetup(int32 InNumPublicConnections = 4, FString InMatchType = FString(TEXT("MultiplayerShooterTester")), FString InLobbyPath = FString(TEXT("/Game/DarkForest/Maps/Demo")));
 
 protected:
 
@@ -62,5 +62,6 @@ private:
 
 	int32 NumPublicConnections{ 4 };
 	FString MatchType{ TEXT("MultiplayerShooterTester") };
+	FString PathToLobby{ TEXT("") };
 
 };

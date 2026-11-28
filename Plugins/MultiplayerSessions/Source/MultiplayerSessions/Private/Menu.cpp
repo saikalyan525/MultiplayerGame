@@ -13,9 +13,12 @@
 #include "Interfaces/OnlineSessionInterface.h"
 #include "OnlineSubsystem.h"
 
-void UMenu::MenuSetup(int32 InNumPublicConnections, FString InMatchType)
+void UMenu::MenuSetup(int32 InNumPublicConnections, FString InMatchType, FString InLobbyPath)
 {
-	
+
+	PathToLobby = FString::Printf(TEXT("%s?listen"), *InLobbyPath);
+	// InLobbyPath = FString::Printf(TEXT("%s?listen"), *InLobbyPath);
+
 	NumPublicConnections = InNumPublicConnections;
 	MatchType = InMatchType;
 
@@ -100,7 +103,7 @@ void UMenu::OnCreateSession(bool bWasSuccessful)
 		UWorld* World = GetWorld();
 		if (World)
 		{
-			World->ServerTravel("/Game/FoliagePackV1/Maps/Demo_Landscape_B?listen");
+			World->ServerTravel(PathToLobby);
 		}
 
 	}
@@ -111,6 +114,8 @@ void UMenu::OnCreateSession(bool bWasSuccessful)
 		{
 			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("Failed To Create Session!"));
 		}
+
+		HostButton->SetIsEnabled(true);
 
 	}
 
@@ -124,12 +129,6 @@ void UMenu::OnFindSessions(const TArray<FOnlineSessionSearchResult>& SessionResu
 		return;
 	}
 
-	/*if (GEngine)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Yellow, FString::Printf(TEXT("Total Sessions Found: %d"), SessionResults.Num()));
-		GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Yellow, FString::Printf(TEXT("Search Successful: %s"), bWasSuccessful ? TEXT("TRUE") : TEXT("FALSE")));
-	}*/
-
 	for (auto Result : SessionResults )
 	{
 		FString SettingsValue;
@@ -141,6 +140,11 @@ void UMenu::OnFindSessions(const TArray<FOnlineSessionSearchResult>& SessionResu
 			return;
 		}
 	
+	}
+
+	if (!bWasSuccessful || SessionResults.Num() == 0)
+	{
+		JoinButton->SetIsEnabled(true);
 	}
 
 }
@@ -168,6 +172,11 @@ void UMenu::OnJoinSession(EOnJoinSessionCompleteResult::Type Result)
 
 	}
 
+	if (Result != EOnJoinSessionCompleteResult::Success)
+	{
+		JoinButton->SetIsEnabled(true);
+	}
+
 }
 
 void UMenu::OnDestroySession(bool bWasSuccessful)
@@ -180,10 +189,7 @@ void UMenu::OnStartSession(bool bWasSuccessful)
 
 void UMenu::HostButtonClicked()
 {
-	if (GEngine)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("Host Button Clicked!"));
-	}
+	HostButton->SetIsEnabled(false);
 
 	if (MultiplayerSessionsSubsystem)
 	{
@@ -194,11 +200,7 @@ void UMenu::HostButtonClicked()
 
 void UMenu::JoinButtonClicked()
 {
-	if (GEngine)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("Join Button Clicked!"));
-
-	}
+	JoinButton->SetIsEnabled(false);
 
 	if (MultiplayerSessionsSubsystem)
 	{

@@ -23,10 +23,10 @@ void UMenu::MenuSetup(int32 InNumPublicConnections, FString InMatchType)
 	SetVisibility(ESlateVisibility::Visible);
 	SetIsEnabled(true);
 
-	if (GEngine)
+	/*if (GEngine)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("Menu Widget Added to Screen !"));
-	}
+	}*/
 
 	UWorld* World = GetWorld();
 	if (World)
@@ -100,16 +100,7 @@ void UMenu::OnCreateSession(bool bWasSuccessful)
 		UWorld* World = GetWorld();
 		if (World)
 		{
-
-			if (GEngine)
-			{
-
-				GEngine->AddOnScreenDebugMessage(-1, 10.f, FColor::Yellow, FString::Printf(TEXT("Current Map: %s"), *World->GetMapName()));
-
-			}
-
-			World->ServerTravel("/Game/DarkForest/Maps/Demo?listen");
-
+			World->ServerTravel("/Game/FoliagePackV1/Maps/Demo_Landscape_B?listen");
 		}
 
 	}
@@ -133,11 +124,11 @@ void UMenu::OnFindSessions(const TArray<FOnlineSessionSearchResult>& SessionResu
 		return;
 	}
 
-	if (GEngine)
+	/*if (GEngine)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Yellow, FString::Printf(TEXT("Total Sessions Found: %d"), SessionResults.Num()));
 		GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Yellow, FString::Printf(TEXT("Search Successful: %s"), bWasSuccessful ? TEXT("TRUE") : TEXT("FALSE")));
-	}
+	}*/
 
 	for (auto Result : SessionResults )
 	{
@@ -149,17 +140,7 @@ void UMenu::OnFindSessions(const TArray<FOnlineSessionSearchResult>& SessionResu
 			MultiplayerSessionsSubsystem->JoinSession(Result);
 			return;
 		}
-
-		if (GEngine)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 30.f, FColor::Cyan, TEXT("Inside Session Array!"));
-			GEngine->AddOnScreenDebugMessage(-1, 30.f, FColor::Cyan, FString::Printf(TEXT("Host Name: %s"), *Result.Session.OwningUserName));
-			GEngine->AddOnScreenDebugMessage(-1, 30.f, FColor::Yellow, FString::Printf(TEXT("Found MatchType: %s"), *SettingsValue));
-			GEngine->AddOnScreenDebugMessage(-1, 30.f, FColor::Yellow, FString::Printf(TEXT("Required MatchType: %s"), *MatchType));
 	
-		}
-
-
 	}
 
 }
@@ -182,12 +163,10 @@ void UMenu::OnJoinSession(EOnJoinSessionCompleteResult::Type Result)
 			{
 				PlayerController->ClientTravel(Address, ETravelType::TRAVEL_Absolute);
 			}
-
 			
 		}
+
 	}
-
-
 
 }
 
@@ -219,24 +198,10 @@ void UMenu::JoinButtonClicked()
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("Join Button Clicked!"));
 
-		for (const FNetDriverDefinition& Definition : GEngine->NetDriverDefinitions)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 30.f, FColor::Cyan, FString::Printf(TEXT("Driver Name: %s"), *Definition.DefName.ToString()));
-			GEngine->AddOnScreenDebugMessage(-1, 30.f, FColor::Yellow, FString::Printf(TEXT("Driver Class: %s"), *Definition.DriverClassName.ToString()));
-			GEngine->AddOnScreenDebugMessage(-1, 30.f, FColor::Yellow, FString::Printf(TEXT("Fallback Class: %s"), *Definition.DriverClassNameFallback.ToString()));
-
-			UE_LOG(LogTemp, Warning, TEXT("NetDriver: %s | Class: %s | Fallback: %s"), *Definition.DefName.ToString(), *Definition.DriverClassName.ToString(), *Definition.DriverClassNameFallback.ToString());
-		}
 	}
-
-
 
 	if (MultiplayerSessionsSubsystem)
 	{
-		if (GEngine)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 10.f, FColor::Yellow, FString::Printf(TEXT("Searching MatchType: %s"), *MatchType));
-		}
 
 		MultiplayerSessionsSubsystem->FindSessions(10000);
 	}
